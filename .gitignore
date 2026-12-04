@@ -1,0 +1,21 @@
+# ===== 个人隐私数据，禁止提交 =====
+# 这些文件包含日记、情绪、财务等私密内容，只应留在本地
+history_data.js
+profile_data.js
+history_data.json
+profile_data.json
+
+# 导出的备份文件
+backup/
+*.zip
+*_export.json
+export_*.json
+
+# 本地快捷方式 / 临时文件
+*.lnk
+*.tmp
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
