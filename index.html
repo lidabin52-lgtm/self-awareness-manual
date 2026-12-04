@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自我认知手册 | 认识自己，成为自己</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h1>自我认知手册</h1>
+      <p>记录是为了认知升级，自我迭代</p>
+    </div>
+    <nav id="navContainer"></nav>
+    <div class="sidebar-footer">
+      <button class="sidebar-btn" onclick="openGuideModal()">📖 使用指南</button>
+      <button class="sidebar-btn" onclick="exportData()">导出数据 (JSON)</button>
+      <button class="sidebar-btn" onclick="document.getElementById('importFile').click()">导入其他数据</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <main class="main">
+    <div class="main-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="main-title">
+          <h2 id="currentCategoryTitle">概览</h2>
+          <p id="currentCategoryDesc">你的自我认知数据总览</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="搜索..." oninput="renderRecords()">
+        </div>
+        <button class="btn btn-outline" onclick="openDiary321Modal()" style="margin-right:4px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>321日记</span>
+        </button>
+        <button class="btn btn-primary" onclick="openModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>记录</span>
+        </button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<!-- 模态框 -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">新增记录</h3>
+      <button class="modal-close" onclick="closeModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>分类</label>
+        <select id="recordCategory"></select>
+      </div>
+      <div class="form-group">
+        <label>标题</label>
+        <input type="text" id="recordTitle" placeholder="给这条记录起个标题">
+      </div>
+      <div class="form-group">
+        <label>内容</label>
+        <textarea id="recordContent" placeholder="写下你的想法、感受、反思..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>心情指数 (1-10)</label>
+        <div class="mood-selector" id="moodSelector"></div>
+      </div>
+      <div class="form-group">
+        <label>标签（逗号分隔，可选）</label>
+        <input type="text" id="recordTags" placeholder="例如：反思, 成长, 突破">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveRecord()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 北极星目标编辑模态框 -->
+<div class="modal-overlay" id="northStarModal" onclick="if(event.target===this)closeNorthStarModal()">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3>⭐ 编辑我的北极星目标</h3>
+      <button class="modal-close" onclick="closeNorthStarModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>人生愿景（一句话，每次打开都能看到）</label>
+        <input type="text" id="nsVision" placeholder="你最终想成为什么样的人、过什么样的生活">
+      </div>
+      <div class="form-group">
+        <label>本月重点</label>
+        <input type="text" id="nsMonthFocus" placeholder="这个月最核心的一件事">
+      </div>
+      <div class="form-group">
+        <label>年度核心目标（每行一个，最多6个）</label>
+        <textarea id="nsGoals" placeholder="目标1&#10;目标2&#10;目标3" style="min-height:120px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label>警醒语录（每行一条，会随机展示）</label>
+        <textarea id="nsQuotes" placeholder="语录1&#10;语录2" style="min-height:100px;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeNorthStarModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveNorthStarModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 每日三问模态框 -->
+<div class="modal-overlay" id="dailyCheckModal" onclick="if(event.target===this)closeDailyCheckModal()">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h3>🔍 每日三问 · 自我校准</h3>
+      <button class="modal-close" onclick="closeDailyCheckModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="padding:12px;background:var(--accent-light);border-radius:10px;margin-bottom:16px;font-size:12px;color:var(--accent);line-height:1.6;">
+        每天花3分钟回答这三个问题，帮你校准方向，避免走着走着就偏了。
+      </div>
+      <div class="form-group">
+        <label>1. 今天我做的事，是否在朝目标前进？</label>
+        <textarea id="dcOnTrack" placeholder="今天做了什么？哪些是在朝目标前进，哪些是在浪费时间？" style="min-height:70px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label>2. 今天的时间主要花在了哪里？</label>
+        <textarea id="dcTimeSpent" placeholder="上午/下午/晚上分别做了什么？有多少时间是有效的？" style="min-height:70px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label>3. 明天的重点是什么？</label>
+        <textarea id="dcTomorrowFocus" placeholder="明天最重要的1-3件事是什么？" style="min-height:70px;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeDailyCheckModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveDailyCheckModal()">保存自检</button>
+    </div>
+  </div>
+</div>
+
+<!-- 321日记法模态框 -->
+<div class="modal-overlay" id="diary321Modal" onclick="if(event.target===this)closeDiary321Modal()">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h3>📝 321日记法</h3>
+      <button class="modal-close" onclick="closeDiary321Modal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="padding:12px;background:var(--bg-soft);border-radius:8px;margin-bottom:16px;font-size:12px;color:var(--text-secondary);line-height:1.8;">
+        <b>321日记法：</b>包括感恩日记、自我反思、自我肯定<br>
+        <b>3</b>：记录当天自己感恩的三件事<br>
+        <b>2</b>：记录可以让当天变得更好的两件事<br>
+        <b>1</b>：写一句积极的自我肯定
+      </div>
+      <div class="form-group">
+        <label>🙏 三件感恩的事（每行一件）</label>
+        <textarea id="gratitude3" placeholder="1. &#10;2. &#10;3. " style="min-height:90px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label>💡 两件可以变得更好的事（每行一件）</label>
+        <textarea id="improve2" placeholder="1. &#10;2. " style="min-height:70px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label>✨ 一句积极的自我肯定</label>
+        <input type="text" id="affirmation1" placeholder="今天我很棒，因为...">
+      </div>
+      <div class="form-group">
+        <label>心情指数 (1-10)</label>
+        <div class="mood-selector" id="diary321MoodSelector"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeDiary321Modal()">取消</button>
+      <button class="btn btn-primary" onclick="saveDiary321()">保存日记</button>
+    </div>
+  </div>
+</div>
+
+<!-- 使用指南模态框 -->
+<div class="modal-overlay" id="guideModal" onclick="if(event.target===this)closeGuideModal()">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3>📖 使用指南</h3>
+      <button class="modal-close" onclick="closeGuideModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="max-height:60vh;overflow-y:auto;">
+      <div style="margin-bottom:20px;">
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;color:var(--accent);">🚀 快速开始</h4>
+        <ul style="font-size:13px;color:var(--text-secondary);line-height:1.9;padding-left:20px;">
+          <li>打开页面即可使用，新增的记录自动保存在浏览器本地</li>
+          <li>点击右上角「记录」按钮新增记录（快捷键 Ctrl+N）</li>
+          <li>点击右上角「321日记」快速记录感恩日记（3件感恩+2件改进+1句肯定）</li>
+          <li>点击记录内容可展开/收起长文本</li>
+          <li>鼠标悬停记录卡片显示编辑/删除按钮</li>
+        </ul>
+      </div>
+      <div style="margin-bottom:20px;">
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;color:var(--accent);">📂 22个分类说明</h4>
+        <ul style="font-size:13px;color:var(--text-secondary);line-height:1.9;padding-left:20px;">
+          <li><b>自我认知</b>：性格特质、价值观、优势天赋、不足待提升</li>
+          <li><b>目标愿景</b>：短期/中期目标、长期愿景、理想自我</li>
+          <li><b>每日记录</b>：小成就、灵感、身体信号、情绪、错事、决策、金钱、内耗、321日记</li>
+          <li><b>自我反思</b>：日常反思、成长记录、心态调整</li>
+          <li><b>资源与规划</b>：可用资源（人脉、信息、工具等）</li>
+        </ul>
+      </div>
+      <div style="margin-bottom:20px;">
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;color:var(--accent);">⚠️ 重要注意事项</h4>
+        <ul style="font-size:13px;color:var(--text-secondary);line-height:1.9;padding-left:20px;">
+          <li><b>数据存在浏览器本地</b>：不要清除浏览器数据/缓存，否则记录会丢失</li>
+          <li><b>定期备份</b>：建议每月点击「导出数据」保存一份JSON备份</li>
+          <li><b>换设备/换浏览器</b>：先在旧设备导出，再在新设备导入</li>
+          <li><b>保持目录完整</b>：index.html、styles.css 与 js/ 文件夹需放在同一目录，缺一不可</li>
+          <li><b>推荐用Chrome/Edge</b>：兼容性最好，数据存储最稳定</li>
+        </ul>
+      </div>
+      <div style="margin-bottom:20px;">
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;color:var(--accent);">💡 使用建议</h4>
+        <ul style="font-size:13px;color:var(--text-secondary);line-height:1.9;padding-left:20px;">
+          <li>每天花5分钟用「321日记法」记录：3件感恩事+2件改进事+1句自我肯定，简单有效</li>
+          <li>心情不好时记录情绪，是最好的情绪出口</li>
+          <li>定期回顾「自我画像」，看到自己的成长和变化</li>
+          <li>记录时选对分类，后续统计分析才准确</li>
+          <li>有任何想加的功能，随时告诉我</li>
+        </ul>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeGuideModal()">我知道了</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/interactions.js"></script>
+</body>
+</html>
